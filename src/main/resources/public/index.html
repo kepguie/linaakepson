@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LINA – Messagerie interne</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+    <section class="marque">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+            </svg>
+            <span>LINA</span>
+        </div>
+        <p class="slogan">En interne, sans internet</p>
+        <h2>La messagerie de votre entreprise</h2>
+        <p class="description">Échangez en toute sécurité sur votre réseau local.</p>
+        <ul class="atouts">
+            <li>Messagerie instantanée</li>
+            <li>Partage de fichiers</li>
+            <li>Appels audio et vidéo</li>
+        </ul>
+    </section>
+
+    <main class="formulaire">
+
+        <div class="onglets" role="tablist">
+            <button type="button" class="onglet actif" id="onglet-connexion" role="tab"
+                    aria-selected="true" aria-controls="panneau-connexion">S’identifier</button>
+            <button type="button" class="onglet" id="onglet-inscription" role="tab"
+                    aria-selected="false" aria-controls="panneau-inscription">Créer un compte</button>
+        </div>
+
+        <!-- Connexion -->
+        <section id="panneau-connexion" role="tabpanel">
+            <h1>S’identifier</h1>
+            <p class="intro">Entrez vos identifiants pour accéder à votre espace.</p>
+
+            <form id="form-connexion" novalidate>
+                <label for="identifiant">Identifiant</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                    <input type="text" id="identifiant" autocomplete="username" placeholder="Votre identifiant">
+                </div>
+
+                <label for="mot-de-passe">Mot de passe</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <input type="password" id="mot-de-passe" autocomplete="current-password" placeholder="Votre mot de passe">
+                    <button type="button" class="oeil" data-cible="mot-de-passe" aria-label="Afficher le mot de passe">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="principal">Se connecter</button>
+                <p id="message-connexion" class="message" role="alert"></p>
+            </form>
+        </section>
+
+        <!-- Inscription -->
+        <section id="panneau-inscription" role="tabpanel" hidden>
+            <h1>Créer un compte</h1>
+            <p class="intro">Saisissez le code d’accès remis par votre structure.</p>
+
+            <form id="form-inscription" novalidate>
+                <label for="code">Code d’accès</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
+                    <input type="text" id="code" class="code" autocomplete="off" placeholder="XXXX-XXXX-XXXX">
+                </div>
+
+                <label for="nom-complet">Nom complet</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                    <input type="text" id="nom-complet" autocomplete="name" placeholder="Prénom et nom">
+                </div>
+
+                <label for="nouvel-identifiant">Identifiant souhaité</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c0-1.5 1.5-2 3-2s3 .5 3 2"/></svg>
+                    <input type="text" id="nouvel-identifiant" autocomplete="username" placeholder="ex. marie.essomba">
+                </div>
+                <p class="aide">3 à 30 caractères : lettres, chiffres, point, tiret.</p>
+
+                <label for="nouveau-mot-de-passe">Mot de passe</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <input type="password" id="nouveau-mot-de-passe" autocomplete="new-password" placeholder="8 caractères minimum">
+                    <button type="button" class="oeil" data-cible="nouveau-mot-de-passe" aria-label="Afficher le mot de passe">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+
+                <label for="confirmation">Confirmer le mot de passe</label>
+                <div class="champ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    <input type="password" id="confirmation" autocomplete="new-password" placeholder="Retapez le mot de passe">
+                    <button type="button" class="oeil" data-cible="confirmation" aria-label="Afficher le mot de passe">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="principal" id="bouton-inscription">Créer mon compte</button>
+                <p id="message-inscription" class="message" role="alert"></p>
+            </form>
+        </section>
+
+    </main>
+</div>
+<script src="login.js"></script>
+</body>
+</html>

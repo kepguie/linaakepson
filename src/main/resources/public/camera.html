@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test caméra et micro</title>
+    <style>
+        body { margin: 16px; max-width: 480px; font-family: system-ui, Arial, sans-serif; }
+        pre { padding: 10px; white-space: pre-wrap; background: #f3f4f6; border-radius: 8px; }
+        button { padding: 10px 16px; font-size: 16px; }
+        video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<h1>Test caméra et micro</h1>
+<pre id="etat"></pre>
+<button id="demarrer" type="button">Activer caméra et micro</button>
+<video id="video" autoplay playsinline muted></video>
+
+<script>
+    const etat = document.getElementById("etat");
+    function ligne(texte) { etat.textContent += texte + "\n"; }
+
+    ligne("Adresse : " + location.origin);
+    ligne("Contexte sécurisé : " + window.isSecureContext);
+    ligne("API caméra disponible : "
+      + Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+
+    document.getElementById("demarrer").addEventListener("click", async function () {
+      try {
+        const flux = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById("video").srcObject = flux;
+        ligne("OK : " + flux.getTracks().map(function (p) { return p.kind; }).join(" + "));
+      } catch (e) {
+        ligne("Échec : " + e.name + " – " + e.message);
+      }
+    });
+</script>
+</body>
+</html>

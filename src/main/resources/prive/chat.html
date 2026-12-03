@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LINA – Discussions</title>
+    <link rel="stylesheet" href="/chat.css">
+</head>
+<body>
+<div class="appli" id="appli">
+
+    <aside class="panneau-salons">
+        <div class="profil">
+            <div class="avatar" id="avatar" aria-hidden="true"></div>
+            <div class="profil-texte">
+                <strong id="nom">…</strong>
+                <span id="detail"></span>
+            </div>
+            <a href="/admin" id="lien-admin" class="bouton-discret" title="Administration" aria-label="Administration" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
+            </a>
+            <button type="button" id="deconnexion" class="bouton-discret" title="Se déconnecter" aria-label="Se déconnecter">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+        </div>
+        <div class="listes">
+            <div class="titre-liste">Salons</div>
+            <ul id="liste-salons" class="liste-salons"></ul>
+
+            <div class="titre-liste">Collègues</div>
+            <div class="recherche">
+                <input type="search" id="recherche-collegues" placeholder="Rechercher un collègue…" autocomplete="off">
+            </div>
+            <ul id="liste-collegues" class="liste-salons"></ul>
+        </div>
+
+        <div class="statut attente" id="statut">
+            <span class="point"></span><span id="statut-texte">Connexion…</span>
+        </div>
+    </aside>
+
+    <section class="conversation">
+        <header class="entete-conversation">
+            <button type="button" id="retour" class="bouton-discret retour" aria-label="Retour à la liste">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div>
+                <strong id="titre-salon">Choisissez une discussion</strong>
+                <span id="sous-titre-salon"></span>
+            </div>
+            <div class="actions-appel">
+                <button type="button" id="appel-audio" class="bouton-discret" title="Appel audio" aria-label="Appel audio" hidden>📞</button>
+                <button type="button" id="appel-video" class="bouton-discret" title="Appel vidéo" aria-label="Appel vidéo" hidden>🎥</button>
+            </div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite">
+            <p class="vide">Sélectionnez un salon dans la liste pour afficher les messages.</p>
+        </div>
+
+        <div class="saisie">
+            <p id="erreur-saisie" class="erreur-saisie" role="alert"></p>
+            <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+            <form id="form-message" class="form-message" autocomplete="off">
+                <button type="button" id="joindre" class="joindre" disabled aria-label="Joindre un fichier">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <input type="file" id="champ-fichier" hidden>
+                <textarea id="champ-message" rows="1" maxlength="2000" placeholder="Choisissez d’abord un salon" disabled></textarea>
+                <button type="submit" id="envoyer" class="envoyer" disabled aria-label="Envoyer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+            </form>
+        </div>
+    </section>
+
+</div>
+<script src="/chat.js"></script>
+<script src="/appel.js"></script>
+</body>
+</html>

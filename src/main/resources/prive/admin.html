@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LINA – Administration</title>
+    <style>
+        :root { --bleu:#1a56db; --bleu-fonce:#12399b; --texte:#1f2937; --gris:#6b7280;
+                --bordure:#e5e7eb; --fond:#f3f5f9; --erreur:#b91c1c; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+               color:var(--texte); background:var(--fond); }
+        header { display:flex; align-items:center; justify-content:space-between; gap:12px;
+                 padding:14px 20px; color:white; background:var(--bleu); }
+        header h1 { margin:0; font-size:18px; }
+        .actions { display:flex; gap:8px; }
+        .actions a, .actions button { padding:8px 14px; font:inherit; font-size:14px; font-weight:600;
+                 color:white; text-decoration:none; background:rgba(255,255,255,.18);
+                 border:none; border-radius:8px; cursor:pointer; }
+        .actions a:hover, .actions button:hover { background:rgba(255,255,255,.3); }
+        main { max-width:960px; margin:0 auto; padding:24px 16px 48px; display:grid; gap:20px; }
+        section { padding:20px; background:white; border:1px solid var(--bordure); border-radius:12px; }
+        h2 { margin:0 0 4px; font-size:18px; }
+        .aide { margin:0 0 16px; font-size:14px; color:var(--gris); }
+        .formulaire { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+        label { display:block; margin-bottom:4px; font-size:13px; font-weight:600; }
+        select { min-width:200px; padding:10px; font:inherit; background:white;
+                 border:1px solid #d1d5db; border-radius:10px; }
+        .principal { padding:11px 18px; font:inherit; font-weight:600; color:white;
+                     background:var(--bleu); border:none; border-radius:10px; cursor:pointer; }
+        .principal:hover { background:var(--bleu-fonce); }
+        .principal:disabled { opacity:.6; cursor:wait; }
+        .message { min-height:20px; margin:12px 0 0; font-size:14px; color:var(--erreur); }
+        .nouveau-code { margin-top:16px; padding:16px; background:#ecfdf5;
+                        border:1px solid #a7f3d0; border-radius:10px; }
+        .nouveau-code p { margin:0 0 8px; font-size:14px; }
+        .code { display:inline-block; padding:8px 14px; font-family:Consolas,"Courier New",monospace;
+                font-size:24px; font-weight:700; letter-spacing:3px; background:white;
+                border:1px dashed #34d399; border-radius:8px; user-select:all; }
+        .copier { margin-left:8px; padding:8px 12px; font:inherit; font-size:14px; background:white;
+                  border:1px solid #d1d5db; border-radius:8px; cursor:pointer; }
+        .tableau { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th, td { padding:10px 8px; text-align:left; border-bottom:1px solid var(--bordure); white-space:nowrap; }
+        th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--gris); }
+        .badge { display:inline-block; padding:2px 8px; font-size:12px; font-weight:600; border-radius:10px; }
+        .badge.libre { color:#065f46; background:#d1fae5; }
+        .badge.utilise { color:#374151; background:#e5e7eb; }
+        .supprimer { padding:5px 10px; font:inherit; font-size:13px; color:var(--erreur);
+                     background:white; border:1px solid #fecaca; border-radius:8px; cursor:pointer; }
+        .supprimer:hover { background:#fef2f2; }
+        .vide { padding:16px 0; color:var(--gris); }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Administration – Codes d’accès</h1>
+    <div class="actions">
+        <a href="/chat">Discussions</a>
+        <button type="button" id="deconnexion">Se déconnecter</button>
+    </div>
+</header>
+
+<main>
+    <section>
+        <h2>Créer un code</h2>
+        <p class="aide">Le code fixe la fonction et le service de la personne. Remettez-le lui en main propre : il ne sert qu’une fois.</p>
+        <form id="form-code" class="formulaire">
+            <div><label for="fonction">Fonction</label><select id="fonction"></select></div>
+            <div><label for="service">Service</label><select id="service"></select></div>
+            <button type="submit" id="bouton-creer" class="principal">Générer le code</button>
+        </form>
+        <p id="message" class="message" role="alert"></p>
+        <div id="nouveau-code" class="nouveau-code" hidden>
+            <p><strong>Nouveau code.</strong> Notez-le maintenant : il ne sera plus jamais affiché.</p>
+            <span id="valeur-code" class="code"></span>
+            <button type="button" id="copier" class="copier">Copier</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Codes émis</h2>
+        <p class="aide">Les 200 derniers codes. Un code utilisé ne peut pas être supprimé : il est lié à un compte.</p>
+        <div class="tableau" id="tableau"></div>
+    </section>
+</main>
+
+<script>
+    "use strict";
+
+    const elFonction = document.getElementById("fonction");
+    const elService = document.getElementById("service");
+    const elMessage = document.getElementById("message");
+    const elNouveau = document.getElementById("nouveau-code");
+    const elValeur = document.getElementById("valeur-code");
+    const elTableau = document.getElementById("tableau");
+    const elBouton = document.getElementById("bouton-creer");
+    const ENTETES = { "X-LINA": "1" };   // exigé par le serveur pour toute modification
+
+    function afficherErreur(texte) {
+      elMessage.textContent = texte;
+    }
+
+    // Le serveur envoie des dates en UTC : on les affiche à l'heure locale
+    function formaterDate(dateServeur) {
+      if (!dateServeur) {
+        return "";
+      }
+      const d = new Date(dateServeur.replace(" ", "T") + "Z");
+      return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })
+        + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // Appelle le serveur ; renvoie à l'identification si la session est perdue
+    async function appeler(url, options) {
+      const reponse = await fetch(url, options);
+      if (reponse.status === 401) {
+        window.location.href = "/";
+        throw new Error("Non connecté");
+      }
+      return reponse;
+    }
+
+    function remplirListe(select, valeurs, parDefaut) {
+      select.replaceChildren();
+      valeurs.forEach(function (valeur) {
+        const option = document.createElement("option");
+        option.value = valeur;
+        option.textContent = valeur;
+        option.selected = (valeur === parDefaut);
+        select.append(option);
+      });
+    }
+
+    async function chargerOptions() {
+      const reponse = await appeler("/api/admin/options");
+      if (!reponse.ok) {
+        window.location.href = "/chat";   // pas administrateur
+        return;
+      }
+      const options = await reponse.json();
+      remplirListe(elFonction, options.fonctions, "Employé");
+      remplirListe(elService, options.services, null);
+    }
+
+    function ajouterCellule(ligne, texte) {
+      const cellule = ligne.insertCell();
+      cellule.textContent = texte;
+    }
+
+    async function chargerCodes() {
+      const reponse = await appeler("/api/admin/codes");
+      if (!reponse.ok) {
+        elTableau.textContent = "Impossible de charger les codes.";
+        return;
+      }
+      const codes = await reponse.json();
+      elTableau.replaceChildren();
+
+      if (codes.length === 0) {
+        const vide = document.createElement("p");
+        vide.className = "vide";
+        vide.textContent = "Aucun code pour le moment.";
+        elTableau.append(vide);
+        return;
+      }
+
+      const table = document.createElement("table");
+      const entete = table.createTHead().insertRow();
+      ["Créé le", "Fonction", "Service", "État", ""].forEach(function (titre) {
+        const th = document.createElement("th");
+        th.textContent = titre;
+        entete.append(th);
+      });
+
+      const corps = table.createTBody();
+      codes.forEach(function (c) {
+        const ligne = corps.insertRow();
+        ajouterCellule(ligne, formaterDate(c.dateCreation));
+        ajouterCellule(ligne, c.fonction);
+        ajouterCellule(ligne, c.service);
+
+        const etat = ligne.insertCell();
+        const badge = document.createElement("span");
+        badge.className = "badge " + (c.utilise ? "utilise" : "libre");
+        badge.textContent = c.utilise ? "Utilisé" : "Disponible";
+        etat.append(badge);
+        if (c.utilise) {
+          etat.append(" " + (c.utilisateur || "")
+            + (c.dateUtilisation ? " · " + formaterDate(c.dateUtilisation) : ""));
+        }
+
+        const action = ligne.insertCell();
+        if (!c.utilise) {
+          const bouton = document.createElement("button");
+          bouton.type = "button";
+          bouton.className = "supprimer";
+          bouton.textContent = "Supprimer";
+          bouton.addEventListener("click", function () { supprimer(c.id); });
+          action.append(bouton);
+        }
+      });
+      elTableau.append(table);
+    }
+
+    async function supprimer(id) {
+      if (!confirm("Supprimer ce code non utilisé ?")) {
+        return;
+      }
+      afficherErreur("");
+      try {
+        const reponse = await appeler("/api/admin/codes/" + id, { method: "DELETE", headers: ENTETES });
+        if (!reponse.ok) {
+          afficherErreur(await reponse.text());
+        }
+        await chargerCodes();
+      } catch (erreur) {
+        afficherErreur("Impossible de joindre le serveur.");
+      }
+    }
+
+    document.getElementById("form-code").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      afficherErreur("");
+      elNouveau.hidden = true;
+      elBouton.disabled = true;
+      try {
+        const reponse = await appeler("/api/admin/codes", {
+          method: "POST",
+          headers: ENTETES,
+          body: new URLSearchParams({ fonction: elFonction.value, service: elService.value })
+        });
+        const texte = await reponse.text();
+        if (reponse.status === 201) {
+          elValeur.textContent = texte;
+          elNouveau.hidden = false;
+          await chargerCodes();
+        } else {
+          afficherErreur(texte);
+        }
+      } catch (erreur) {
+        afficherErreur("Impossible de joindre le serveur.");
+      } finally {
+        elBouton.disabled = false;
+      }
+    });
+
+    document.getElementById("copier").addEventListener("click", async function () {
+      const bouton = document.getElementById("copier");
+      try {
+        await navigator.clipboard.writeText(elValeur.textContent);
+        bouton.textContent = "Copié ✓";
+      } catch (erreur) {
+        // Copie automatique indisponible : on sélectionne le code pour un Ctrl+C manuel
+        const plage = document.createRange();
+        plage.selectNodeContents(elValeur);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(plage);
+        bouton.textContent = "Sélectionné : Ctrl+C";
+      }
+      setTimeout(function () { bouton.textContent = "Copier"; }, 2500);
+    });
+
+    document.getElementById("deconnexion").addEventListener("click", async function () {
+      try {
+        await fetch("/api/deconnexion", { method: "POST" });
+      } finally {
+        window.location.href = "/";
+      }
+    });
+
+    chargerOptions();
+    chargerCodes();
+</script>
+</body>
+</html>
